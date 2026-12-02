@@ -4,18 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bolão da Virada</title>
-<meta name="description" content="Entre no bolão da Mega da Virada: escolha suas cotas (R$ 30,00 cada), pague por Pix e envie o comprovante.">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="Bolão da Virada · Mega da Virada 2027">
-<meta property="og:description" content="Cotas de R$ 30,00. Escolha a sua, pague por Pix e acompanhe quanto cada cota representa do prêmio.">
-<meta property="og:url" content="https://bolao-virada.github.io/site/">
-<meta property="og:image" content="https://bolao-virada.github.io/site/og.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#03231a">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -296,20 +284,6 @@ footer{padding:34px 0 56px}
   .tbl .pill{font-size:11px;padding:2px 8px}
   .tbl .av{width:26px;height:26px;font-size:13px}
 }
-
-.mb.hit{background:radial-gradient(circle at 30% 26%,#fff3bf 0 8%,#ffc83d 9% 60%,#c46a00 100%);color:#2a1a00;box-shadow:0 0 0 3px rgba(255,200,61,.35),inset -2px -3px 5px rgba(0,0,0,.2)}
-.mb.miss{opacity:.38}
-.mb.gold{background:radial-gradient(circle at 30% 26%,#fff3bf 0 8%,#ffc83d 9% 60%,#c46a00 100%);color:#2a1a00}
-.drawrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 12px;margin-bottom:8px;background:var(--night);border-radius:12px}
-.drawrow .gi{font:800 13px var(--body);color:var(--gold);min-width:56px}
-.gres{margin-left:auto;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--muted);white-space:nowrap}
-.gres.ok{background:var(--gold);color:var(--ink)}
-.game.win{background:rgba(255,200,61,.14);border-radius:10px;padding-left:8px;padding-right:8px}
-h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
-#alist>:not(.pc){grid-column:1/-1}
-#alist>.pc{width:auto;max-width:none}
-#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.hero,.hero .wrap,.counter,.tiles,.grid,.played,footer,.wrap{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -422,7 +396,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
         <div class="field"><label for="c-pixname">Nome de quem recebe o Pix</label><input id="c-pixname" type="text" maxlength="60"></div>
         <div class="field"><label for="c-pixkey">Chave Pix</label><input id="c-pixkey" type="text" maxlength="120"><p class="hint">CPF, celular, e-mail ou chave aleatória.</p></div>
         <div class="field"><label for="c-pixcity">Cidade do recebedor (só para o QR Code)</label><input id="c-pixcity" type="text" maxlength="15"></div>        <div class="field"><label for="c-quota">Valor da cota (R$)</label><input id="c-quota" type="number" min="1" step="0.01"></div>
-        <div class="field" hidden><label for="c-goal">Meta de cotas do bolão (base da estimativa)</label><input id="c-goal" type="number" min="1" step="1"><p class="hint">Quantas cotas vocês esperam vender. Não bloqueia reservas.</p></div>
+        <div class="field"><label for="c-goal">Meta de cotas do bolão (base da estimativa)</label><input id="c-goal" type="number" min="1" step="1"><p class="hint">Quantas cotas vocês esperam vender. Não bloqueia reservas.</p></div>
         <div class="field"><label for="c-deadline">Prazo para pagar (texto livre)</label><input id="c-deadline" type="text" maxlength="80" placeholder="Ex.: pagar até 29/12, 18h"></div>
         <div class="field"><label for="c-draw">Data e hora do sorteio (horário de Brasília)</label><input id="c-draw" type="datetime-local"></div>
         <div class="field"><label for="c-est">Prêmio estimado (R$)</label><input id="c-est" type="text" inputmode="decimal"></div>
@@ -431,7 +405,6 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
       <h3 style="margin-top:8px">Jogo feito na lotérica</h3>
       <div class="two">
         <div class="field"><label for="c-games">Números apostados (um jogo por linha)</label><textarea id="c-games" placeholder="05 12 23 31 44 58&#10;02 09 17 28 36 51"></textarea></div>
-        <div class="field"><label for="c-drawnums">Números sorteados (preencha depois do sorteio)</label><input id="c-drawnums" type="text" inputmode="numeric" placeholder="ex.: 03 14 22 38 41 57" autocomplete="off"><p class="hint">Os 6 números do concurso, separados por espaço. Assim que você salvar, todos veem os acertos de cada jogo.</p></div>
         <div class="field"><label for="c-receipt">Foto do recibo da lotérica (opcional)</label><input id="c-receipt" type="file" accept="image/*,application/pdf"><p class="hint">Fica visível para todos assim que você salvar.</p></div>
       </div>
       <label class="check" style="margin-bottom:8px"><input id="c-proofspub" type="checkbox"> Comprovantes visíveis para todos os participantes</label>
@@ -498,7 +471,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
   const $ = (id)=>document.getElementById(id);
   const BRL = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
   const DEF = {title:'Bolão da Virada', quotaValue:30, open:true, pixKey:'', pixName:'', pixCity:'BRASIL', deadline:'', prize:0,
-               estPrize:1000000000, drawAt:'2027-01-01T11:00:00-03:00', goalQuotas:0, games:'', receipts:[], proofsPublic:false};
+               estPrize:1000000000, drawAt:'2027-01-01T11:00:00-03:00', goalQuotas:100, games:'', receipts:[], proofsPublic:false};
   const configured = !/COLE_AQUI/.test(SUPABASE_URL+SUPABASE_ANON_KEY);
   const sb = (configured && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
@@ -541,20 +514,17 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
 
   function cfgFrom(r){
     return {title:r.title, quotaValue:+r.quota_value, pixKey:r.pix_key||'', pixName:r.pix_name||'', pixCity:r.pix_city||'BRASIL',
-      goalQuotas:0, estPrize:+r.est_prize||0, prize:+r.prize||0, drawAt:r.draw_at, deadline:r.deadline_text||'',
-      open:!!r.is_open, games:r.games||'', drawNums:r.draw_numbers||'', hasDraw:('draw_numbers' in r), receipts:Array.isArray(r.receipts)?r.receipts:[], proofsPublic:!!r.proofs_public};
+      goalQuotas:+r.goal_quotas||0, estPrize:+r.est_prize||0, prize:+r.prize||0, drawAt:r.draw_at, deadline:r.deadline_text||'',
+      open:!!r.is_open, games:r.games||'', receipts:Array.isArray(r.receipts)?r.receipts:[], proofsPublic:!!r.proofs_public};
   }
 
   /* ---------- derivados ---------- */
-  const nameKey = (n)=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
   function people(){
     const m = new Map();
     for(const p of S.pays){
-      const k = nameKey(p.name) || p.person_key;
-      let e = m.get(k);
-      if(!e){ e = {id:p.person_key, keys:new Set(), name:p.name, quotas:0, confirmed:0, pending:0, pays:[], at:0}; m.set(k,e); }
-      e.keys.add(p.person_key);
-      e.quotas += p.quotas;
+      let e = m.get(p.person_key);
+      if(!e){ e = {id:p.person_key, name:p.name, quotas:0, confirmed:0, pending:0, pays:[], at:0}; m.set(p.person_key,e); }
+      e.name = p.name; e.quotas += p.quotas;
       if(p.confirmed) e.confirmed += p.quotas; else e.pending += p.quotas;
       e.pays.push(p); e.at = Math.max(e.at, +new Date(p.created_at)||0);
     }
@@ -603,13 +573,13 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
   function renderHead(){
     const c = cfg();
     $('title').textContent = c.title; document.title = c.title;
-    $('sub').textContent = 'Cotas de ' + money(c.quotaValue) + (c.deadline?'. '+c.deadline:'.');
+    $('sub').textContent = 'Cotas de ' + money(c.quotaValue) + (c.pixName?', organizado por '+c.pixName:'') + (c.deadline?'. '+c.deadline:'.');
     $('hprize').textContent = bigMoney(prizeNow());
     $('hprize').parentNode.firstChild.textContent = +c.prize>0 ? 'Prêmio recebido' : 'Prêmio estimado';
     const t = totals(), pr = prizeNow();
     $('prizev').textContent = money(pr);
     $('quotav').textContent = t.denom>0 ? (100/t.denom).toLocaleString('pt-BR',{maximumFractionDigits:2})+'% do total = '+money(pr/t.denom) : '—';
-    $('simhint').textContent = (+c.prize>0 ? 'Prêmio real informado pelo organizador.' : 'Estimativa da Caixa para o concurso 3100.')+' A conta considera as '+t.denom+' cotas reservadas até agora; a parte de cada um diminui conforme entram novas cotas.';
+    $('simhint').textContent = (+c.prize>0 ? 'Prêmio real informado pelo organizador.' : 'Estimativa da Caixa para o concurso 3100.')+' A conta considera '+t.denom+' cotas'+(t.all<t.denom?' (a meta do bolão)':'')+'.';
   }
   function renderCounter(){
     const t = totals(), c = cfg(), box = $('counter'); box.textContent='';
@@ -634,7 +604,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
       tile('main','Arrecadado (confirmado)',money(t.money),'cota de '+money(c.quotaValue)),
       tile('','Cotas confirmadas',String(t.q),t.n+(t.n===1?' participante':' participantes')),
       tile('','Aguardando conferência',money(t.pendMoney),t.pend+(t.pend===1?' cota':' cotas')),
-      tile('','Cada cota rende', prizeNow()>0&&t.denom>0 ? bigMoney(prizeNow()/t.denom) : '—', t.all+' cotas reservadas · muda a cada cota nova'));
+      tile('','Cada cota rende', prizeNow()>0&&t.denom>0 ? bigMoney(prizeNow()/t.denom) : '—', t.all<t.denom?'se o bolão fechar com '+t.denom+' cotas':t.all+' cotas reservadas'));
   }
   function renderPeople(){
     const t = totals(), prize = prizeNow(), box = $('tbl'); box.textContent='';
@@ -644,7 +614,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
       const share = t.denom>0 ? p.quotas/t.denom : 0;
       const right = prize>0 && t.denom>0 ? money(Math.round(prize*100*p.quotas/t.denom)/100) : '—';
       const st = p.pending>0 ? h('span',{class:'pill warn'}, p.pending+(p.pending===1?' cota a conferir':' cotas a conferir')) : h('span',{class:'pill ok'},'Confirmado');
-      const me = p.keys.has(S.pk) ? ' (você)' : '';
+      const me = p.id===S.pk ? ' (você)' : '';
       return h('tr',null,
         h('td',{class:'who'},h('span',{class:'av'},(p.name.trim()[0]||'?').toUpperCase()),h('span',null,p.name+me)),
         h('td',{class:'n','data-l':'Cotas'},String(p.quotas)),h('td',{class:'n','data-l':'Pago'},money(p.confirmed*cfg().quotaValue)),
@@ -660,7 +630,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
   }
   function renderMine(){
     const box = $('mine'); box.textContent='';
-    const me = people().find(p=>p.keys.has(S.pk));
+    const me = people().find(p=>p.id===S.pk);
     if(!me) return;
     const f = prizeFor(me.quotas,0);
     box.append(h('div',{class:'mine'},
@@ -671,7 +641,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
       f ? h('div',{style:'margin-top:8px'},
         h('div',{class:'hint',style:'margin:0'},'Seu prêmio estimado'),
         h('strong',{style:'font:900 34px var(--display);color:var(--ok)'},money(f.value)),
-        h('span',{class:'hint'},' · '+pct(f.share)+'% do prêmio com as '+f.tot+' cotas atuais')) : null,
+        h('span',{class:'hint'},' · '+pct(f.share)+'% do prêmio, se o bolão fechar com '+f.tot+' cotas')) : null,
       h('p',{class:'hint'},'Quer mais cotas? Use o formulário abaixo: o valor e o comprovante valem só para as cotas novas.')));
   }
 
@@ -719,13 +689,13 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
         h('div',{class:'hint'},'Chave Pix: '+c.pixKey))));
   }
   function renderForm(){
-    const c = cfg(), me = people().find(p=>p.keys.has(S.pk)), mine = me?me.quotas:0;
+    const c = cfg(), me = people().find(p=>p.id===S.pk), mine = me?me.quotas:0;
     $('qty').textContent = S.qty;
     $('paysum').textContent = S.qty+(S.qty===1?' cota':' cotas')+' · '+money(S.qty*c.quotaValue);
     $('totalpay').textContent = money(S.qty*c.quotaValue);
     const f = prizeFor(mine, S.qty), est = $('est');
     est.hidden = !f;
-    if(f){ est.textContent = 'Com as '+f.tot+' cotas reservadas hoje, '+(mine+S.qty)+((mine+S.qty)===1?' cota leva ':' cotas levam ')+pct(f.share)+'% do prêmio: '+money(f.value)+' (muda se entrarem mais cotas).'; }
+    if(f){ est.textContent = 'Se o bolão fechar com '+f.tot+' cotas, '+(mine+S.qty)+((mine+S.qty)===1?' cota leva ':' cotas levam ')+pct(f.share)+'% do prêmio: '+money(f.value)+' (estimativa).'; }
     const lock = S.busy || S.paying;
     $('minus').disabled = S.qty<=1 || lock; $('plus').disabled = lock;
     const chips = $('chips'); chips.textContent='';
@@ -747,26 +717,10 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
     if(!(games.length||rec.length)) return;
     $('playedsub').textContent = games.length ? games.length+(games.length===1?' jogo registrado':' jogos registrados')+' pelo organizador. Confira com o recibo.' : 'Recibo registrado pelo organizador.';
     const g = $('games'); g.textContent='';
-    const drawn = [...new Set((String(c.drawNums||'').match(/\d{1,2}/g)||[]).map(n=>+n).filter(n=>n>=1&&n<=60))].slice(0,6);
-    const has = drawn.length===6;
-    const tier = (k)=> k>=6?'SENA':k===5?'QUINA':k===4?'QUADRA':'Sem prêmio';
-    let best = 0;
-    if(has){
-      g.append(h('div',{class:'drawrow'},h('span',{class:'gi'},'Sorteio'),drawn.map(n=>h('span',{class:'mb gold'},String(n).padStart(2,'0')))));
-    }
     games.forEach((line,i)=>{
       const nums = (line.match(/\d{1,2}/g)||[]).slice(0,20);
-      const hits = has ? nums.filter(n=>drawn.includes(+n)).length : 0; best = Math.max(best,hits);
-      const row = h('div',{class:'game'+(has&&hits>=4?' win':'')},h('span',{class:'gi'},'Jogo '+String(i+1).padStart(2,'0')),
-        nums.map(n=>h('span',{class:'mb'+(has?(drawn.includes(+n)?' hit':' miss'):'')},n.padStart(2,'0'))));
-      if(has) row.append(h('span',{class:'gres'+(hits>=4?' ok':'')},hits+(hits===1?' acerto':' acertos')+' · '+tier(hits)));
-      g.append(row);
+      g.append(h('div',{class:'game'},h('span',{class:'gi'},'Jogo '+String(i+1).padStart(2,'0')),nums.map(n=>h('span',{class:'mb'},n.padStart(2,'0')))));
     });
-    if(has && games.length){
-      $('playedsub').textContent = 'Resultado conferido com o sorteio. '+(best>=4?'Melhor jogo: '+best+' acertos ('+tier(best)+').':'Nenhum jogo chegou à quadra desta vez.');
-    } else if(games.length){
-      $('playedsub').textContent += ' Os acertos aparecem aqui depois do sorteio.';
-    }
     const r = $('rcpts'); r.textContent='';
     rec.forEach((x,i)=>{
       let url = ''; try{ url = sb.storage.from('recibos').getPublicUrl(x.path).data.publicUrl; }catch(e){}
@@ -828,7 +782,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
         const del = h('button',{type:'button',class:'small danger',onclick:async()=>{
           if(!armed){ armed=true; del.textContent='Clique de novo para excluir'; setTimeout(()=>{armed=false;del.textContent='Excluir participante';},4000); return; }
           const paths = p.pays.map(x=>S.proofs[x.id]&&S.proofs[x.id].path).filter(Boolean);
-          const r = await sb.from('payments').delete().in('person_key',[...p.keys]);
+          const r = await sb.from('payments').delete().eq('person_key',p.id);
           if(r.error){ alertP('Não foi possível excluir.'); return; }
           if(paths.length){ try{ await sb.storage.from('comprovantes').remove(paths); }catch(e){} }
           await load(); }},'Excluir participante');
@@ -848,7 +802,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
     S.adminBuilt = true;
     const c = cfg();
     $('c-title').value=c.title; $('c-pixname').value=c.pixName; $('c-pixkey').value=c.pixKey; $('c-pixcity').value=c.pixCity;
-    $('c-quota').value=c.quotaValue; $('c-goal').value=c.goalQuotas; $('c-drawnums').value=c.drawNums||''; $('c-deadline').value=c.deadline;
+    $('c-quota').value=c.quotaValue; $('c-goal').value=c.goalQuotas; $('c-deadline').value=c.deadline;
     $('c-draw').value=toBR(c.drawAt); $('c-est').value=String(c.estPrize||''); $('c-prize').value = c.prize>0 ? String(c.prize).replace('.',',') : '';
     $('c-games').value=c.games||''; $('c-open').checked=!!c.open; $('c-proofspub').checked=!!c.proofsPublic;
   }
@@ -874,7 +828,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
     try{ $('pay').scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){}
   }
   function openUpsell(){
-    const c=cfg(), me=people().find(p=>p.keys.has(S.pk)), mine=me?me.quotas:0, base=S.qty, box=$('mbody'); box.textContent='';
+    const c=cfg(), me=people().find(p=>p.id===S.pk), mine=me?me.quotas:0, base=S.qty, box=$('mbody'); box.textContent='';
     const nome = q=>q+(q===1?' cota':' cotas');
     const line=(q)=>{ const f=prizeFor(mine,q); return f ? 'Prêmio estimado: '+money(f.value)+' ('+pct(f.share)+'% do prêmio)' : ''; };
     const opt=(q,label,keep)=>h('button',{type:'button',class:'opt'+(keep?' keep':''),onclick:()=>choose(q)},
@@ -976,10 +930,9 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
     if(!(q>0)){ m.className='msg err'; m.textContent='Informe um valor de cota maior que zero.'; return; }
     const draw = $('c-draw').value ? new Date($('c-draw').value+':00-03:00') : null;
     const data = {title:$('c-title').value.trim()||DEF.title, quota_value:q, pix_key:$('c-pixkey').value.trim(), pix_name:$('c-pixname').value.trim(),
-      pix_city:$('c-pixcity').value.trim()||DEF.pixCity, goal_quotas:0,
+      pix_city:$('c-pixcity').value.trim()||DEF.pixCity, goal_quotas:Math.max(0,Math.floor(+$('c-goal').value||0)),
       est_prize:parseNum($('c-est').value), prize:parseNum($('c-prize').value), deadline_text:$('c-deadline').value.trim(),
       is_open:$('c-open').checked, proofs_public:$('c-proofspub').checked, games:$('c-games').value.trim().slice(0,4000)};
-    if(cfg().hasDraw) data.draw_numbers = ($('c-drawnums').value.match(/\d{1,2}/g)||[]).slice(0,6).map(n=>n.padStart(2,'0')).join(' ');
     if(draw && isFinite(draw)) data.draw_at = draw.toISOString();
     const rf = $('c-receipt').files[0];
     if(rf && (!/^image\/|^application\/pdf$/.test(rf.type) || rf.size>10*1024*1024)){ m.className='msg err'; m.textContent='O recibo deve ser imagem ou PDF de até 10 MB.'; return; }
@@ -1002,46 +955,24 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
 
   /* ---------- fogos no topo ---------- */
   (function(){
-    const cv=$('fx'); if(!cv) return;
-    document.body.prepend(cv);                       // tela inteira, atrás do conteúdo
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;   // PC com animações desligadas: versão mais calma
+    const cv=$('fx'); if(!cv||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx=cv.getContext('2d'); const dpr=Math.min(2,window.devicePixelRatio||1);
-    let W=0,H=0,R=[],P=[],last=0,next=600;
-    const pal=[['#ffd45e','#fff4c2'],['#3fe0a5','#c9ffe9'],['#ff9f1c','#ffe0a8'],['#ffffff','#ffe9a3'],['#5be0ae','#fff4c2']];
-    function size(){ W=innerWidth; H=innerHeight; cv.width=Math.max(1,W*dpr); cv.height=Math.max(1,H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); }
-    size(); addEventListener('resize',size);
-    const scale=()=>Math.max(1,Math.min(1.9,W/900));
-    function launch(){
-      const k=scale(), tx=W*(.1+Math.random()*.8), ty=H*(.12+Math.random()*.38), sx=tx+(Math.random()-.5)*W*.15;
-      R.push({x:sx,y:H+10,tx,ty,vy:-(7+Math.random()*2)*Math.min(1.6,H/700),vx:(tx-sx)/70,pal:pal[Math.floor(Math.random()*pal.length)],k});
-    }
-    function burst(r){
-      const k=r.k, n=Math.round((calm?46:84)+Math.random()*30), ring=Math.random()<.4;
-      for(let i=0;i<n;i++){
-        const ang=i/n*Math.PI*2+Math.random()*.15, sp=(ring?3.4:(1.2+Math.random()*3.6))*k*(.85+Math.random()*.3);
-        P.push({x:r.x,y:r.y,px:r.x,py:r.y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,l:1,d:.55+Math.random()*.5,c:Math.random()<.25?r.pal[1]:r.pal[0],z:(1.2+Math.random()*1.4)*Math.min(1.5,k)});
-      }
+    let W=0,H=0,P=[],last=0,next=0; const cols=['#ffc83d','#fff4c2','#3fe0a5','#ff9f1c'];
+    function size(){ const r=cv.getBoundingClientRect(); W=r.width; H=r.height; cv.width=Math.max(1,W*dpr); cv.height=Math.max(1,H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); }
+    size(); window.addEventListener('resize',size);
+    function burst(){
+      const x=W*(.08+Math.random()*.84), y=H*(.1+Math.random()*.45), c=cols[Math.floor(Math.random()*cols.length)];
+      for(let i=0;i<48;i++){ const a=i/48*Math.PI*2+Math.random()*.2, s=1.1+Math.random()*2.2; P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c}); }
     }
     function frame(t){
       requestAnimationFrame(frame); if(document.hidden||!W) return;
-      const dt=Math.min(40,t-last)||16; last=t; const f=dt/16;
-      if(t>next){ launch(); if(!calm&&Math.random()<.45) setTimeout(launch,250+Math.random()*400); next=t+(calm?3200:1500)+Math.random()*(calm?2000:1700); }
+      const dt=Math.min(40,t-last)||16; last=t;
+      if(t>next){ burst(); next=t+1500+Math.random()*1500; }
       ctx.clearRect(0,0,W,H);
-      ctx.globalCompositeOperation='lighter';
-      for(const r of R){
-        r.px=r.x; r.py=r.y; r.x+=r.vx*f; r.y+=r.vy*f; r.vy+=.045*f;
-        ctx.strokeStyle='rgba(255,230,160,.75)'; ctx.lineWidth=2*r.k/1.3; ctx.beginPath(); ctx.moveTo(r.px,r.py); ctx.lineTo(r.x,r.y+10); ctx.stroke();
-        if(r.vy>=-.6||r.y<=r.ty){ r.done=true; burst(r); }
-      }
-      R=R.filter(r=>!r.done);
-      for(const p of P){
-        p.px=p.x; p.py=p.y; p.vx*=Math.pow(.972,f); p.vy=p.vy*Math.pow(.972,f)+.045*f; p.x+=p.vx*f; p.y+=p.vy*f; p.l-=dt/(1500*p.d*1.4);
-        const a=Math.max(0,p.l); ctx.globalAlpha=a; ctx.strokeStyle=p.c; ctx.lineWidth=p.z; ctx.lineCap='round';
-        ctx.beginPath(); ctx.moveTo(p.px,p.py); ctx.lineTo(p.x,p.y); ctx.stroke();
-        if(a>.35){ ctx.globalAlpha=a*.35; ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,p.z*2.2,0,6.283); ctx.fill(); }
-      }
+      for(const p of P){ p.vx*=.985; p.vy=p.vy*.985+.025; p.x+=p.vx*dt/16; p.y+=p.vy*dt/16; p.l-=dt/1400; }
       P=P.filter(p=>p.l>0);
-      ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+      for(const p of P){ ctx.globalAlpha=Math.max(0,p.l); ctx.fillStyle=p.c; ctx.fillRect(p.x,p.y,2.4,2.4); }
+      ctx.globalAlpha=1;
     }
     requestAnimationFrame(frame);
   })();
