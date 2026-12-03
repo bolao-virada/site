@@ -350,6 +350,12 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
 .sugrow .mb{width:32px;height:32px;font-size:14px}
 .sugrow .sx{margin-left:auto;padding:4px 10px;font-size:13px}
 .sugadmin{margin-top:12px}
+.vhead span{white-space:nowrap}
+@media (max-width:420px){.vhead span{font-size:22px}.vhead small{font-size:12px;text-align:right}.vact .primary{font-size:16px}}
+@media (min-width:560px){.volante{max-width:680px}.vn{min-height:0;font-size:18px}}
+#ocrmsg .msg{margin-top:8px}
+#ocrraw{margin-top:8px;font-size:13px;color:var(--muted)}
+#ocrraw pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:8px;max-height:200px;overflow:auto}
 </style>
 </head>
 <body>
@@ -492,7 +498,9 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
       <div class="two">
         <div class="field"><label for="c-games">Números apostados (um jogo por linha)</label><textarea id="c-games" placeholder="05 12 23 31 44 58&#10;02 09 17 28 36 51"></textarea></div>
         <div class="field"><label for="c-drawnums">Números sorteados (preencha depois do sorteio)</label><input id="c-drawnums" type="text" inputmode="numeric" placeholder="ex.: 03 14 22 38 41 57" autocomplete="off"><p class="hint">Os 6 números do concurso, separados por espaço. Assim que você salvar, todos veem os acertos de cada jogo.</p></div>
-        <div class="field"><label for="c-receipt">Foto do recibo da lotérica (opcional)</label><input id="c-receipt" type="file" accept="image/*,application/pdf"><p class="hint">Fica visível para todos assim que você salvar.</p></div>
+        <div class="field"><label for="c-receipt">Foto do recibo da lotérica (opcional)</label><input id="c-receipt" type="file" accept="image/*,application/pdf"><p class="hint">Fica visível para todos assim que você salvar.</p>
+          <div id="ocrmsg" role="status"></div>
+          <details id="ocrraw" hidden><summary>Ver o texto lido do recibo</summary><pre id="ocrtxt"></pre></details></div>
       </div>
       <label class="check" style="margin-bottom:8px"><input id="c-proofspub" type="checkbox"> Comprovantes visíveis para todos os participantes</label>
       <label class="check"><input id="c-open" type="checkbox"> Cotas abertas para novas reservas</label>
@@ -1227,6 +1235,74 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
     }
     requestAnimationFrame(frame);
   })();
+
+  /* ---------- ler os números do recibo (leitura de imagem no próprio navegador) ---------- */
+  const TESS_JS   = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  const TESS_CORE = 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1';
+  const TESS_LANG = 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int';
+  let tessP = null;
+  function loadTess(){
+    if(window.Tesseract) return Promise.resolve();
+    if(tessP) return tessP;
+    tessP = new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src=TESS_JS; sc.onload=res; sc.onerror=()=>{ tessP=null; rej(new Error('load')); }; document.head.append(sc); });
+    return tessP;
+  }
+  function parseGames(text){
+    const out=[], seen=new Set();
+    for(const raw of String(text||'').split(/\r?\n/)){
+      const line = raw.replace(/jogo\s*n?[ºo°.]?\s*\d+\s*[:.)\-]?/i,' ').replace(/^\s*[A-Z]\s*[:.)\-]?\s+(?=\d)/,' ');
+      if(/\d\s*[\/:]\s*\d|\d,\d|R\$|\.\d/.test(line)) continue;          // datas, horas e valores
+      const nums = (line.match(/(?<!\d)\d{1,2}(?!\d)/g)||[]).map(Number);
+      if(nums.length<6 || nums.length>20) continue;                        // jogo da Mega-Sena: 6 a 20 números
+      if(nums.some(n=>n<1||n>60) || new Set(nums).size!==nums.length) continue;
+      const k = nums.slice().sort((a,b)=>a-b).map(pad2).join(' ');
+      if(!seen.has(k)){ seen.add(k); out.push(k); }
+    }
+    return out;
+  }
+  async function prepImage(file){
+    let bmp;
+    try{ bmp = await createImageBitmap(file); }
+    catch(e){ bmp = await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=URL.createObjectURL(file); }); }
+    const w0 = bmp.width||bmp.naturalWidth, h0 = bmp.height||bmp.naturalHeight, sc = Math.min(1, 1800/Math.max(w0,h0));
+    const cv = document.createElement('canvas'); cv.width = Math.round(w0*sc); cv.height = Math.round(h0*sc);
+    const cx = cv.getContext('2d'); cx.filter='grayscale(1) contrast(1.35)'; cx.drawImage(bmp,0,0,cv.width,cv.height);
+    return cv;
+  }
+  async function readReceipt(){
+    const f = $('c-receipt').files[0], m = $('ocrmsg'), raw = $('ocrraw');
+    raw.hidden = true; m.className=''; m.textContent='';
+    if(!f) return;
+    if(!/^image\//.test(f.type)){ m.className='msg'; m.textContent='A leitura automática funciona com foto (JPG ou PNG). Para PDF, digite os jogos no campo acima.'; return; }
+    m.className='msg'; m.textContent='Lendo o recibo… na primeira vez pode levar alguns segundos.';
+    let wk;
+    try{
+      await loadTess();
+      const cv = await prepImage(f);
+      wk = await Tesseract.createWorker('eng',1,{corePath:TESS_CORE, langPath:TESS_LANG, gzip:true,
+        logger:x=>{ if(x.status==='recognizing text') m.textContent='Lendo o recibo… '+Math.round(x.progress*100)+'%'; }});
+      await wk.setParameters({tessedit_char_whitelist:'0123456789 -:/,.ABCDEFGHIJKLMNOPQRSTUVWXYZ$', preserve_interword_spaces:'1'});
+      const r = await wk.recognize(cv);
+      const text = r.data.text||'';
+      $('ocrtxt').textContent = text; raw.hidden = false;
+      const found = parseGames(text);
+      const box = $('c-games');
+      const have = new Set(String(box.value||'').split('\n').map(l=>(l.match(/\d{1,2}/g)||[]).map(Number).sort((a,b)=>a-b).map(pad2).join(' ')).filter(Boolean));
+      const add = found.filter(k=>!have.has(k));
+      if(add.length){ box.value = (box.value.trim()? box.value.trim()+'\n' : '') + add.join('\n'); }
+      if(found.length){
+        m.className='msg ok';
+        m.textContent = 'Li '+found.length+(found.length===1?' jogo':' jogos')+' no recibo e coloquei no campo "Números apostados". CONFIRA com o recibo e clique em Salvar para publicar para todos.';
+      } else {
+        m.className='msg err';
+        m.textContent = 'Não consegui ler os números. Tire a foto de perto, com boa luz e o recibo esticado, ou digite os jogos no campo acima.';
+      }
+    }catch(e){
+      m.className='msg err';
+      m.textContent = 'Não foi possível ler o recibo agora (precisa de internet). Digite os jogos no campo acima.';
+    }finally{ try{ if(wk) await wk.terminate(); }catch(e){} }
+  }
+  $('c-receipt').addEventListener('change', readReceipt);
 
   /* ---------- início ---------- */
   async function init(){
