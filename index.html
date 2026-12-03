@@ -310,6 +310,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
 #alist>.pc{width:auto;max-width:none}
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .hero,.hero .wrap,.counter,.tiles,.grid,.played,footer,.wrap{position:relative;z-index:1}
+#orglink{display:none}
 </style>
 </head>
 <body>
@@ -480,7 +481,8 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
     var v=document.getElementById('gpw').value.trim().toLowerCase();
     var raw=document.getElementById('gpw').value.trim();
     if(hs(v)===OK||hs(v)===ADM){try{sessionStorage.setItem('bolao_ok',OK);}catch(x){}document.documentElement.classList.remove('locked');g.remove();
-      if(hs(v)===ADM){window.dispatchEvent(new CustomEvent('bolao-admin',{detail:raw.toUpperCase()}));}}
+      if(hs(v)===ADM){window.dispatchEvent(new CustomEvent('bolao-admin',{detail:raw.toUpperCase()}));}
+      else{window.__bolaoGuest=true;window.dispatchEvent(new CustomEvent('bolao-guest'));}}
     else{document.getElementById('gerr').textContent='Senha incorreta.';}
   });
   setTimeout(function(){var i=document.getElementById('gpw');if(i)i.focus();},50);
@@ -944,6 +946,13 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
   });
   /* entrada direta do organizador: a senha do portão (ex.: a do Matheus) tenta o login dele automaticamente */
   const ADMIN_EMAIL = 'matheus.maria@yuny.com.br', ADMIN_SUFFIX = '#bolao27';
+  async function guestOnly(){
+    if(!sb) return;
+    try{ await sb.auth.signOut(); }catch(e){}
+    S.admin=false; S.adminBuilt=false; $('admin').hidden=true; $('login').hidden=true;
+    try{ await load(); }catch(e){}
+  }
+  window.addEventListener('bolao-guest', guestOnly);
   window.addEventListener('bolao-admin', async (ev)=>{
     if(!sb) return;
     let ok=false;
@@ -1055,6 +1064,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
       return;
     }
     try{ const s = await sb.auth.getSession(); S.admin = !!(s && s.data && s.data.session); }catch(e){}
+    if(window.__bolaoGuest && S.admin){ await guestOnly(); }
     await load();
     setInterval(()=>{ if(!document.hidden && !S.busy) load(); }, 15000);
     document.addEventListener('visibilitychange',()=>{ if(!document.hidden) load(); });
