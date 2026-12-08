@@ -450,6 +450,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
   <section class="card" id="suggest" hidden aria-labelledby="sugh">
     <h2 id="sugh">Sugestão de jogos</h2>
     <p class="hint" id="sugintro" style="margin-top:-6px"></p>
+    <div class="field" id="sugwhofield" hidden><label for="sugwho">Registrar a sugestão em nome de quem já pagou</label><select id="sugwho"></select></div>
     <div class="volante" id="volante">
       <div class="vhead"><span>Mega-Sena</span><small>Marque 6 números</small></div>
       <div class="vgrid" id="vgrid"></div>
@@ -954,7 +955,16 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
     }catch(e){ S.sugOk = false; }
   }
   function vmsg(cls,t){ const m=$('vmsg'); m.className = cls?'msg '+cls:''; m.textContent=t||''; }
+  S.sugWho = '';
+  function paidPeople(){ return people().filter(p=>p.confirmed>0).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')); }
+  function adminTarget(){
+    if(!S.admin || !S.sugWho) return null;
+    const p = paidPeople().find(x=>String(x.id)===S.sugWho); if(!p) return null;
+    const pay = p.pays.find(x=>x.confirmed) || p.pays[0];
+    return {name:p.name, key:pay.person_key, quotas:p.quotas};
+  }
   function vState(){
+    if(S.admin){ const t = adminTarget(); return {q:t?t.quotas:0, max:Infinity, used:0, left:Infinity, can:!!t, admin:true, target:t}; }
     const q = ownQuotas(), max = q*PER_QUOTA, used = S.sugs.filter(x=>x.person_key===S.pk).length;
     return {q, max, used, left:Math.max(0,max-used), can:q>=1 && used<max};
   }
@@ -995,12 +1005,13 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
   async function sendSug(){
     const st = vState(); if(!st.can || S.sel.length!==6 || !sb) return;
     const nums = S.sel.slice().sort((a,b)=>a-b), key = nums.join(',');
-    if(S.sugs.some(x=>x.person_key===S.pk && x.numbers.slice().sort((a,b)=>a-b).join(',')===key)){ vmsg('err','Você já sugeriu esse jogo.'); return; }
+    const who = st.admin ? {key:st.target.key, name:st.target.name} : {key:S.pk, name:myName()||'Participante'};
+    if(S.sugs.some(x=>x.person_key===who.key && x.numbers.slice().sort((a,b)=>a-b).join(',')===key)){ vmsg('err',(st.admin?'Esse jogo já foi registrado para '+who.name+'.':'Você já sugeriu esse jogo.')); return; }
     S.busy = true; renderSel();
-    const r = await sb.from('suggestions').insert({person_key:S.pk, name:myName()||'Participante', numbers:nums});
+    const r = await sb.from('suggestions').insert({person_key:who.key, name:who.name, numbers:nums});
     S.busy = false;
-    if(r.error){ vmsg('err','Não foi possível enviar agora. Confira se a sua reserva foi registrada e tente de novo.'); renderSel(); return; }
-    S.sel = []; vmsg('ok','Sugestão enviada! Ela já aparece na lista abaixo.');
+    if(r.error){ vmsg('err', st.admin ? 'Não foi possível registrar. Falta rodar o arquivo sugestoes_admin.sql no Supabase, ou a pessoa ainda não tem Pix confirmado.' : 'Não foi possível enviar agora. Confira se a sua reserva foi registrada e tente de novo.'); renderSel(); return; }
+    S.sel = []; vmsg('ok', st.admin ? 'Sugestão registrada para '+who.name+'. Ela já aparece na lista abaixo.' : 'Sugestão enviada! Ela já aparece na lista abaixo.');
     await loadSugs(); renderSuggest();
   }
   function renderSuggest(){
@@ -1008,14 +1019,27 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
     if(!S.sugOk){ box.hidden = true; return; }
     box.hidden = false; buildVolante();
     const st = vState(), c = cfg();
-    $('sugintro').textContent = st.q>=1
+    const wf = $('sugwhofield'); wf.hidden = !S.admin;
+    if(S.admin){
+      const pp = paidPeople(), sig = pp.map(x=>x.id+'|'+x.name+'|'+x.confirmed).join(';')+'|'+S.sugWho;
+      if(wf.dataset.sig!==sig){
+        wf.dataset.sig = sig; const sel = $('sugwho'); sel.textContent='';
+        sel.append(h('option',{value:''},pp.length?'Escolha a pessoa…':'Ninguém com Pix confirmado ainda'));
+        pp.forEach(x=>sel.append(h('option',{value:x.id,selected:String(x.id)===S.sugWho},x.name+' · '+x.confirmed+(x.confirmed===1?' cota paga':' cotas pagas'))));
+        if(!sel.dataset.bound){ sel.dataset.bound='1'; sel.addEventListener('change',()=>{ S.sugWho=sel.value; S.sel=[]; vmsg('',''); wf.dataset.sig=''; renderSuggest(); }); }
+      }
+    } else S.sugWho='';
+    $('sugintro').textContent = S.admin
+      ? 'Como organizador, você pode registrar a sugestão de quem já pagou (por exemplo, a que a pessoa mandou por mensagem). Escolha a pessoa, marque 6 números e registre.'
+      : st.q>=1
       ? 'Quer palpitar? Marque 6 números e envie. O organizador vê as sugestões antes de fazer o jogo na lotérica. Cada cota dá direito a '+PER_QUOTA+' sugestões.'
       : 'Aberto a quem já reservou pelo menos 1 cota. Todos podem ver os jogos sugeridos abaixo.';
     const lock = $('vlock');
-    if(st.q<1){ lock.hidden=false; lock.innerHTML='<div><b>Reserve 1 cota para sugerir</b>Quem já reservou pelo menos 1 cota libera o volante e pode palpitar nos jogos.</div>'; }
+    if(S.admin && !st.can){ lock.hidden=false; lock.innerHTML='<div><b>Escolha a pessoa</b>Selecione acima quem já pagou para liberar o volante.</div>'; }
+    else if(st.q<1){ lock.hidden=false; lock.innerHTML='<div><b>Reserve 1 cota para sugerir</b>Quem já reservou pelo menos 1 cota libera o volante e pode palpitar nos jogos.</div>'; }
     else if(st.left<1){ lock.hidden=false; lock.innerHTML='<div><b>Sugestões completas</b>Você já enviou as '+st.max+' sugestões a que tem direito. Com mais cotas, você libera mais jogos.</div>'; }
     else lock.hidden=true;
-    $('vsend').textContent = 'Enviar sugestão'+(st.q>=1?' ('+st.left+' restante'+(st.left===1?'':'s')+')':'');
+    $('vsend').textContent = S.admin ? 'Registrar sugestão' : 'Enviar sugestão'+(st.q>=1?' ('+st.left+' restante'+(st.left===1?'':'s')+')':'');
     renderSel();
     const drawn = [...new Set((String(c.drawNums||'').match(/\d{1,2}/g)||[]).map(Number))];
     const has = drawn.length===6;
