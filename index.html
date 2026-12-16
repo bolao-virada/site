@@ -623,7 +623,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
     for(const p of S.pays){
       const k = nameKey(p.name) || p.person_key;
       let e = m.get(k);
-      if(!e){ e = {id:p.person_key, keys:new Set(), name:p.name, quotas:0, confirmed:0, pending:0, pays:[], at:0}; m.set(k,e); }
+      if(!e){ e = {id:p.person_key, nk:k, keys:new Set(), name:p.name, quotas:0, confirmed:0, pending:0, pays:[], at:0}; m.set(k,e); }
       e.keys.add(p.person_key);
       e.quotas += p.quotas;
       if(p.confirmed) e.confirmed += p.quotas; else e.pending += p.quotas;
@@ -960,7 +960,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
   function paidPeople(){ return people().filter(p=>p.confirmed>0).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')); }
   function adminTarget(){
     if(!S.admin || !S.sugWho) return null;
-    const p = paidPeople().find(x=>String(x.id)===S.sugWho); if(!p) return null;
+    const p = paidPeople().find(x=>x.nk===S.sugWho); if(!p) return null;
     const pay = p.pays.find(x=>x.confirmed) || p.pays[0];
     return {name:p.name, key:pay.person_key, quotas:p.quotas};
   }
@@ -1007,7 +1007,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
     const st = vState(); if(!st.can || S.sel.length!==6 || !sb) return;
     const nums = S.sel.slice().sort((a,b)=>a-b), key = nums.join(',');
     const who = st.admin ? {key:st.target.key, name:st.target.name} : {key:S.pk, name:myName()||'Participante'};
-    if(S.sugs.some(x=>x.person_key===who.key && x.numbers.slice().sort((a,b)=>a-b).join(',')===key)){ vmsg('err',(st.admin?'Esse jogo já foi registrado para '+who.name+'.':'Você já sugeriu esse jogo.')); return; }
+    if(S.sugs.some(x=>x.person_key===who.key && nameKey(x.name)===nameKey(who.name) && x.numbers.slice().sort((a,b)=>a-b).join(',')===key)){ vmsg('err',(st.admin?'Esse jogo já foi registrado para '+who.name+'.':'Você já sugeriu esse jogo.')); return; }
     S.busy = true; renderSel();
     const r = await sb.from('suggestions').insert({person_key:who.key, name:who.name, numbers:nums});
     S.busy = false;
@@ -1022,11 +1022,11 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
     const st = vState(), c = cfg();
     const wf = $('sugwhofield'); wf.hidden = !S.admin;
     if(S.admin){
-      const pp = paidPeople(), sig = pp.map(x=>x.id+'|'+x.name+'|'+x.confirmed).join(';')+'|'+S.sugWho;
+      const pp = paidPeople(), sig = pp.map(x=>x.nk+'|'+x.name+'|'+x.confirmed).join(';')+'|'+S.sugWho;
       if(wf.dataset.sig!==sig){
         wf.dataset.sig = sig; const sel = $('sugwho'); sel.textContent='';
         sel.append(h('option',{value:''},pp.length?'Escolha a pessoa…':'Ninguém com Pix confirmado ainda'));
-        pp.forEach(x=>sel.append(h('option',{value:x.id,selected:String(x.id)===S.sugWho},x.name+' · '+x.confirmed+(x.confirmed===1?' cota paga':' cotas pagas'))));
+        pp.forEach(x=>sel.append(h('option',{value:x.nk,selected:x.nk===S.sugWho},x.name+' · '+x.confirmed+(x.confirmed===1?' cota paga':' cotas pagas'))));
         if(!sel.dataset.bound){ sel.dataset.bound='1'; sel.addEventListener('change',()=>{ S.sugWho=sel.value; S.sel=[]; vmsg('',''); wf.dataset.sig=''; renderSuggest(); }); }
       }
     } else S.sugWho='';
@@ -1051,8 +1051,8 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
       const nums = x.numbers.slice().sort((a,b)=>a-b);
       const hits = has ? nums.filter(n=>drawn.includes(n)).length : 0;
       const when = new Date(x.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-      list.append(h('div',{class:'sugrow'+(x.person_key===S.pk?' mine':'')},
-        h('div',{class:'sn'},x.name+(x.person_key===S.pk?' (você)':''),h('small',null,when+(has?' · '+hits+(hits===1?' acerto':' acertos'):''))),
+      list.append(h('div',{class:'sugrow'+(x.person_key===S.pk&&!S.admin?' mine':'')},
+        h('div',{class:'sn'},x.name+(x.person_key===S.pk&&!S.admin?' (você)':''),h('small',null,when+(has?' · '+hits+(hits===1?' acerto':' acertos'):''))),
         h('div',{class:'sb'},nums.map(n=>h('span',{class:'mb'+(has?(drawn.includes(n)?' hit':' miss'):'')},pad2(n)))),
         S.admin ? h('button',{type:'button',class:'small sx',onclick:async()=>{ if(!confirm('Apagar a sugestão de '+x.name+'?')) return; const r=await sb.from('suggestions').delete().eq('id',x.id); if(!r.error){ await loadSugs(); renderSuggest(); } }},'Apagar') : null));
     }
