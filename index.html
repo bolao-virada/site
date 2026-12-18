@@ -527,7 +527,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
   <footer>
     <p>Bolão entre colegas, sem vínculo com a Caixa Econômica Federal. Prêmio estimado e data do sorteio conforme divulgação da Caixa para o concurso 3100; valores brutos e sujeitos a mudança.</p>
     <p>Jogo para maiores de 18 anos. Aposte com responsabilidade.</p>
-    <p style="opacity:.5;font-size:11px">versão 2026-12-16 b</p>
+    <p style="opacity:.5;font-size:11px">versão 2026-12-18 a</p>
     <p><a href="#" id="orglink">Acesso do organizador</a></p>
   </footer>
 </div>
@@ -823,7 +823,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
       style:S.qty===n?'background:var(--night);color:var(--gold);border-color:var(--night)':'',onclick:()=>{S.qty=n;renderForm();}},n+(n===1?' cota':' cotas'))));
     const closed = !c.open;
     $('closed').hidden = !closed;
-    $('closed').textContent = 'As cotas estão encerradas. Fale com o organizador se precisar de ajuda.';
+    $('closed').textContent = 'As cotas estão encerradas: o organizador está fazendo os jogos na lotérica. Boa sorte a todos nós!';
     $('f').hidden = closed;
     $('gowrap').hidden = !!S.paying; $('pay').hidden = !S.paying;
     $('name').disabled = !!S.paying;
@@ -968,7 +968,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
   function vState(){
     if(S.admin){ const t = adminTarget(); return {q:t?t.quotas:0, max:Infinity, used:0, left:Infinity, can:!!t, admin:true, target:t}; }
     const q = ownQuotas(), max = q*PER_QUOTA, used = S.sugs.filter(x=>x.person_key===S.pk).length;
-    return {q, max, used, left:Math.max(0,max-used), can:q>=1 && used<max};
+    return {q, max, used, left:Math.max(0,max-used), can:q>=1 && used<max && !!cfg().open};
   }
   function buildVolante(){
     if(vBuilt) return; vBuilt = true;
@@ -1034,10 +1034,11 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
     $('sugintro').textContent = S.admin
       ? 'Como organizador, você pode registrar a sugestão de quem já pagou (por exemplo, a que a pessoa mandou por mensagem). Escolha a pessoa, marque 6 números e registre.'
       : st.q>=1
-      ? 'Quer palpitar? Marque 6 números e envie. O organizador vê as sugestões antes de fazer o jogo na lotérica. Cada cota dá direito a '+PER_QUOTA+' sugestões.'
+      ? (cfg().open ? 'Quer palpitar? Marque 6 números e envie. O organizador vê as sugestões antes de fazer o jogo na lotérica. Cada cota dá direito a '+PER_QUOTA+' sugestões.' : 'Os palpites estão encerrados. Veja abaixo os jogos sugeridos.')
       : 'Aberto a quem já reservou pelo menos 1 cota. Todos podem ver os jogos sugeridos abaixo.';
     const lock = $('vlock');
     if(S.admin && !st.can){ lock.hidden=false; lock.innerHTML='<div><b>Escolha a pessoa</b>Selecione acima quem já pagou para liberar o volante.</div>'; }
+    else if(!S.admin && !cfg().open){ lock.hidden=false; lock.innerHTML='<div><b>Palpites encerrados</b>O organizador está fazendo os jogos na lotérica. Boa sorte a todos nós!</div>'; }
     else if(st.q<1){ lock.hidden=false; lock.innerHTML='<div><b>Reserve 1 cota para sugerir</b>Quem já reservou pelo menos 1 cota libera o volante e pode palpitar nos jogos.</div>'; }
     else if(st.left<1){ lock.hidden=false; lock.innerHTML='<div><b>Sugestões completas</b>Você já enviou as '+st.max+' sugestões a que tem direito. Com mais cotas, você libera mais jogos.</div>'; }
     else lock.hidden=true;
@@ -1061,6 +1062,39 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
   }
 
   function renderAll(){ renderHead(); renderCounter(); renderTiles(); renderPeople(); renderMine(); renderForm(); renderSuggest(); renderPlayed(); buildAdmin(); renderProofs(); }
+
+  /* ---------- boas-vindas com contagem regressiva (quando as cotas estão encerradas) ---------- */
+  let welcomed = false, wTimer = null;
+  function showWelcome(){
+    if(welcomed) return;
+    try{ if(sessionStorage.getItem('bolao_welcome')==='1'){ welcomed=true; return; } }catch(e){}
+    if(cfg().open) return;
+    if(document.documentElement.classList.contains('locked')) return;
+    welcomed = true; try{ sessionStorage.setItem('bolao_welcome','1'); }catch(e){}
+    const box = $('mbody'); box.textContent='';
+    const cd = h('div',{style:'display:flex;gap:10px;justify-content:center;margin:16px 0'});
+    box.append(
+      h('div',{style:'text-align:center'},
+        h('div',{style:'font-size:44px;line-height:1'},'🍀'),
+        h('h2',{id:'mtitle',style:'margin:8px 0 6px'},'Boa sorte a todos nós!'),
+        h('p',{class:'hint',style:'margin:0'},'As cotas e os palpites estão encerrados. O organizador está fazendo os jogos na lotérica.'),
+        h('div',{class:'k',style:'margin-top:14px;font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5b6b63)'},'Falta para o sorteio'),
+        cd,
+        h('button',{type:'button',class:'primary',onclick:closeModal},'Ver o bolão')));
+    const draw = ()=>{
+      const t = new Date(cfg().drawAt).getTime(); let d = t-Date.now(); cd.textContent='';
+      if(!isFinite(t)) return;
+      if(d<=0){ cd.append(h('strong',{style:'font:900 28px var(--display)'},'É hoje! Já pode torcer.')); return; }
+      const days=Math.floor(d/864e5); d-=days*864e5; const hh=Math.floor(d/36e5); d-=hh*36e5; const mm=Math.floor(d/6e4); d-=mm*6e4; const ss=Math.floor(d/1000);
+      [[days,'dias'],[hh,'horas'],[mm,'min'],[ss,'seg']].forEach(([v,l])=>cd.append(
+        h('div',{style:'background:var(--night);color:var(--gold);border-radius:12px;padding:10px 0;min-width:64px'},
+          h('div',{style:'font:900 30px var(--display);line-height:1'},String(v).padStart(2,'0')),
+          h('div',{style:'font:600 11px var(--body);opacity:.8'},l))));
+    };
+    draw(); clearInterval(wTimer); wTimer = setInterval(()=>{ if($('modal').hidden){ clearInterval(wTimer); return; } draw(); },1000);
+    $('modal').hidden=false;
+  }
+  function tryWelcome(){ if(welcomed) return; if(document.documentElement.classList.contains('locked')){ setTimeout(tryWelcome,500); return; } showWelcome(); }
 
   /* ---------- contagem regressiva ---------- */
   function tick(){
@@ -1398,7 +1432,7 @@ h1{padding:.14em .04em .02em 0;margin:2px 0 6px}
     try{ const s = await sb.auth.getSession(); S.admin = !!(s && s.data && s.data.session); }catch(e){}
     let lvl=''; try{ lvl=sessionStorage.getItem('bolao_lvl')||''; }catch(e){}
     if(S.admin && lvl!=='a'){ await guestOnly(); }
-    await load();
+    await load(); tryWelcome();
     setInterval(()=>{ if(!document.hidden && !S.busy) load(); }, 15000);
     document.addEventListener('visibilitychange',()=>{ if(!document.hidden) load(); });
     sb.auth.onAuthStateChange((ev,session)=>{ if(ev==='SIGNED_OUT'&&S.admin){ S.admin=false; S.adminBuilt=false; load(); } });
